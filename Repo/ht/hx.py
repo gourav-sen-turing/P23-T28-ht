@@ -4147,8 +4147,8 @@ def get_tube_TEMA(NPS=None, BWG=None, Do=None, Di=None, tmin=None):
 
 TEMA_Ls_imperial = [96., 120., 144., 192., 240.] # inches
 TEMA_Ls = [2.438, 3.048, 3.658, 4.877, 6.096]
-HTRI_Ls_imperial = [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60] # ft
-HTRI_Ls = [round(i*foot, 3) for i in HTRI_Ls_imperial]
+HTRI_Ls_imperial = []
+HTRI_Ls = []
 
 
 # Shells up to 120 inch in diameter.
@@ -4179,7 +4179,7 @@ def DBundle_min(Do):
     Notes
     -----
     This function should be used if a tube diameter is specified but not a
-    shell size. DShell will have to be adjusted later, once the area 
+    shell size. DShell will have to be adjusted later, once the area
     requirement is known.
     This function is essentially a lookup table.
 
@@ -4202,8 +4202,8 @@ def DBundle_min(Do):
 
 
 def shell_clearance(DBundle=None, DShell=None):
-    r'''Looks up the recommended clearance between a shell and tube bundle in 
-    a TEMA HX [1]. Either the bundle diameter or the shell diameter are needed 
+    r'''Looks up the recommended clearance between a shell and tube bundle in
+    a TEMA HX [1]. Either the bundle diameter or the shell diameter are needed
     provided.
 
     Parameters
@@ -4221,8 +4221,8 @@ def shell_clearance(DBundle=None, DShell=None):
     Notes
     -----
     Lower limits are extended up to the next limit where intermediate limits
-    are not provided. 
-    
+    are not provided.
+
     Examples
     --------
     >>> shell_clearance(DBundle=1.245)
@@ -4286,7 +4286,7 @@ def baffle_thickness(Dshell, L_unsupported, service='C'):
     Notes
     -----
     No checks are implemented to ensure the given shell size is TEMA compatible.
-    The baffles do not need to be strongas the pressure is almost the same on 
+    The baffles do not need to be strongas the pressure is almost the same on
     both of their sides. `L_unsupported` is a design choice; the more baffles
     in a given length, the higher the pressure drop.
 
@@ -4966,7 +4966,7 @@ triangular_C1s = np.array([1, 7, 13, 19, 31, 37, 43, 55, 61, 73, 85, 91, 97, 109
 98671, 98683, 98695, 98707, 98731, 98755, 98761, 98773, 98797, 98821, 98833, 98845, 98881, 98893, 98905, 98917, 98929, 98941, 98953, 98977, 98989, 99001,
 99013, 99037, 99049, 99061, 99073, 99085, 99109, 99133, 99145, 99157, 99181, 99205, 99217, 99241, 99253, 99265, 99277, 99301, 99313, 99385, 99397, 99409,
 99433, 99445, 99457, 99505, 99517, 99541, 99565, 99577, 99589, 99613, 99625, 99637, 99661, 99685, 99697, 99721, 99733, 99745, 99757, 99781, 99793, 99805,
-99829, 99841, 99853, 99865, 99877, 99889, 99925, 99937, 99943, 99991, 100003], dtype=np.int32)   
+99829, 99841, 99853, 99865, 99877, 99889, 99925, 99937, 99943, 99991, 100003], dtype=np.int32)
 
 square_Ns = np.array([0, 1, 2, 4, 5, 8, 9, 10, 13, 16, 17, 18, 20, 25, 26, 29, 32, 34, 36, 37, 40, 41, 45, 49, 50, 52, 53, 58, 61, 64, 65, 68, 72, 73, 74, 80, 81, 82, 85, 89, 90,
 97, 98, 100, 101, 104, 106, 109, 113, 116, 117, 121, 122, 125, 128, 130, 136, 137, 144, 145, 146, 148, 149, 153, 157, 160, 162, 164, 169, 170, 173, 178,
@@ -5709,35 +5709,35 @@ def Ntubes_Phadkeb(DBundle, Do, pitch, Ntp, angle=30):
     Notes
     -----
     For single-pass cases, the result is exact, and no tubes need to be removed
-    for any reason. For 4, 6, 8 pass arrangements, a number of tubes must be 
+    for any reason. For 4, 6, 8 pass arrangements, a number of tubes must be
     removed to accomodate pass partition plates. The following assumptions
     are involved with that:
-        * The pass partition plate is where a row of tubes would have been. 
+        * The pass partition plate is where a row of tubes would have been.
           Only one or two rows are assumed affected.
         * The thickness of partition plate is < 70% of the tube outer diameter.
-        * The distance between the centerline of the partition plate and the 
-          centerline of the nearest row of tubes is equal to the pitch.    
-    
+        * The distance between the centerline of the partition plate and the
+          centerline of the nearest row of tubes is equal to the pitch.
+
     This function will fail when there are more than 100,000 tubes.
-    [1]_ tabulated values up to approximately 3,000 tubes derived with 
+    [1]_ tabulated values up to approximately 3,000 tubes derived with
     number theory. The sequesnces of integers were identified in the
     On-Line Encyclopedia of Integer Sequences (OEIS), and formulas listed in
     it were used to generate more coefficient to allow up to 100,000 tubes.
-    The integer sequences are A003136, A038590, A001481, and A057961. The 
+    The integer sequences are A003136, A038590, A001481, and A057961. The
     generation of coefficients for A038590 is very slow, but the rest are
     reasonably fast.
-    
+
     The number of tubes that fit generally does not increase one-by-one, but by
     several.
-    
+
     >>> Ntubes_Phadkeb(DBundle=1.007, Do=.028, pitch=.036, Ntp=2, angle=45.)
     558
     >>> Ntubes_Phadkeb(DBundle=1.008, Do=.028, pitch=.036, Ntp=2, angle=45.)
     574
-    
+
     Because a pass partition needs to be installed in multiple tube pass
     shells, more tubes fit in an exchanger the fewer passes are used.
-    
+
     >>> Ntubes_Phadkeb(DBundle=1.008, Do=.028, pitch=.036, Ntp=1, angle=45.)
     593
 
@@ -5753,7 +5753,7 @@ def Ntubes_Phadkeb(DBundle, Do, pitch, Ntp, angle=30):
     '''
     if DBundle <= Do*Ntp:
         return 0
-    
+
     if Ntp == 6:
         e = 0.265
     elif Ntp == 8:
@@ -5905,7 +5905,7 @@ def Ntubes_Phadkeb(DBundle, Do, pitch, Ntp, angle=30):
 def DBundle_for_Ntubes_Phadkeb(Ntubes, Do, pitch, Ntp, angle=30):
     r'''Determine the bundle diameter required to fit a specified number of
     tubes in a heat exchanger. Uses the highly accurate method of [1]_,
-    which takes into account pitch, number of tube passes, angle, 
+    which takes into account pitch, number of tube passes, angle,
     and tube diameter. The method is analytically correct when used in the
     other direction (calculating number of tubes from bundle diameter); in
     reverse, it is solved by bisection.
@@ -5930,8 +5930,8 @@ def DBundle_for_Ntubes_Phadkeb(Ntubes, Do, pitch, Ntp, angle=30):
 
     Notes
     -----
-    This function will fail when there are more than 100,000 tubes. There are 
-    a range of correct diameters for which there can be the given number of 
+    This function will fail when there are more than 100,000 tubes. There are
+    a range of correct diameters for which there can be the given number of
     tubes; a number within that range is returned as found by bisection.
 
     Examples
@@ -6261,7 +6261,7 @@ def DBundle_for_Ntubes_HEDH(N, Do, pitch, angle=30):
     return (Do + (1./.78)**0.5*pitch*(C1*N)**0.5)
 
 
-def Ntubes(DBundle, Do, pitch, Ntp=1, angle=30, Method=None, 
+def Ntubes(DBundle, Do, pitch, Ntp=1, angle=30, Method=None,
            AvailableMethods=False):
     r'''Calculates the number of tubes which can fit in a heat exchanger.
     The tube count is effected by the pitch, number of tube passes, and angle.
@@ -6433,27 +6433,27 @@ def size_bundle_from_tubecount(N, Do, pitch, Ntp=1, angle=30, Method=None,
 
 
 
-TEMA_heads = {'A': 'Removable Channel and Cover', 
-              'B': 'Bonnet (Integral Cover)', 
+TEMA_heads = {'A': 'Removable Channel and Cover',
+              'B': 'Bonnet (Integral Cover)',
               'C': 'Integral With Tubesheet Removable Cover',
-              'N': 'Channel Integral With Tubesheet and Removable Cover', 
+              'N': 'Channel Integral With Tubesheet and Removable Cover',
               'D': 'Special High-Pressure Closures'}
 TEMA_shells = {'E': 'One-Pass Shell',
-               'F': 'Two-Pass Shell with Longitudinal Baffle', 
-               'G': 'Split Flow', 'H': 'Double Split Flow', 
+               'F': 'Two-Pass Shell with Longitudinal Baffle',
+               'G': 'Split Flow', 'H': 'Double Split Flow',
                'J': 'Divided Flow',
-               'K': 'Kettle-Type Reboiler',  
+               'K': 'Kettle-Type Reboiler',
                'X': 'Cross Flow'}
 TEMA_rears = {'L': 'Fixed Tube Sheet; Like "A" Stationary Head',
-              'M': 'Fixed Tube Sheet; Like "B" Stationary Head', 
-              'N': 'Fixed Tube Sheet; Like "C" Stationary Head', 
-              'P': 'Outside Packed Floating Head', 
+              'M': 'Fixed Tube Sheet; Like "B" Stationary Head',
+              'N': 'Fixed Tube Sheet; Like "C" Stationary Head',
+              'P': 'Outside Packed Floating Head',
               'S': 'Floating Head with Backing Device',
-              'T': 'Pull-Through Floating Head', 
+              'T': 'Pull-Through Floating Head',
               'U': 'U-Tube Bundle',
               'W': 'Externally Sealed Floating Tubesheet'}
 TEMA_services = {'B': 'Chemical',
-                 'R': 'Refinery', 
+                 'R': 'Refinery',
                  'C': 'General'}
-baffle_types = ['segmental', 'double segmental', 'triple segmental', 
+baffle_types = ['segmental', 'double segmental', 'triple segmental',
                 'disk and doughnut', 'no tubes in window', 'orifice', 'rod']

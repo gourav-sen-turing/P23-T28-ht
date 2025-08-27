@@ -34,7 +34,7 @@ __all__ = ['dP_Kern', 'Kern_f_Re', 'dP_Zukauskas', 'dP_staggered_f',
            'Zukauskas_tube_row_correction', 
            'ESDU_tube_row_correction',
            'ESDU_tube_angle_correction',
-	   'baffle_correction_Bell', 'baffle_leakage_Bell',
+       'baffle_correction_Bell', 'baffle_leakage_Bell',
            'bundle_bypassing_Bell']
 
 
@@ -54,41 +54,41 @@ Grimison_m_aligned = np.array([[0.592, 0.608, 0.704, 0.752],
                                [0.57, 0.602, 0.632, 0.648],
                                [0.601, 0.584, 0.581, 0.608]])
 
-Grimison_C1_aligned_interp = RectBivariateSpline(Grimison_ST_aligned, 
+Grimison_C1_aligned_interp = RectBivariateSpline(Grimison_ST_aligned,
                                                  Grimison_SL_aligned,
                                                  Grimison_C1_aligned)
-Grimison_m_aligned_interp = RectBivariateSpline(Grimison_ST_aligned, 
-                                                Grimison_SL_aligned, 
+Grimison_m_aligned_interp = RectBivariateSpline(Grimison_ST_aligned,
+                                                Grimison_SL_aligned,
                                                 Grimison_m_aligned)
 
-Grimson_SL_staggered = np.array([1.25, 1.5, 2, 3, 1, 1.25, 1.5, 2, 3, 0.9, 
+Grimson_SL_staggered = np.array([1.25, 1.5, 2, 3, 1, 1.25, 1.5, 2, 3, 0.9,
                                  1.125, 1.25, 1.5, 2, 3, 0.6, 0.9, 1.125, 1.25,
                                  1.5, 2, 3])
 
-Grimson_ST_staggered = np.array([1.25, 1.25, 1.25, 1.25, 1.5, 1.5, 1.5, 1.5, 
+Grimson_ST_staggered = np.array([1.25, 1.25, 1.25, 1.25, 1.5, 1.5, 1.5, 1.5,
                                  1.5, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3])
 
-Grimson_m_staggered = np.array([0.556, 0.568, 0.572, 0.592, 0.558, 0.554, 
+Grimson_m_staggered = np.array([0.556, 0.568, 0.572, 0.592, 0.558, 0.554,
                                 0.562, 0.568, 0.58, 0.571, 0.565, 0.556, 0.568,
                                 0.556, 0.562, 0.636, 0.581, 0.56, 0.562, 0.568,
                                 0.57, 0.574])
 
 Grimson_C1_staggered = np.array([0.518, 0.451, 0.404, 0.31, 0.497, 0.505, 0.46,
                                  0.416, 0.356, 0.446, 0.478, 0.519, 0.452,
-                                 0.482, 0.44, 0.213, 0.401, 0.518, 0.522, 
+                                 0.482, 0.44, 0.213, 0.401, 0.518, 0.522,
                                  0.488, 0.449, 0.428])
 
 Grimson_m_staggered_interp = interp2d(Grimson_ST_staggered,
-                                      Grimson_SL_staggered, 
+                                      Grimson_SL_staggered,
                                       Grimson_m_staggered, kind='linear')
-Grimson_C1_staggered_interp = interp2d(Grimson_ST_staggered, 
-                                       Grimson_SL_staggered, 
+Grimson_C1_staggered_interp = interp2d(Grimson_ST_staggered,
+                                       Grimson_SL_staggered,
                                        Grimson_C1_staggered, kind='linear')
 
 
 def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
     r'''Calculates Nusselt number for crossflow across a tube bank
-    of tube rows at a specified `Re`, `Pr`, and `D` using the Grimison 
+    of tube rows at a specified `Re`, `Pr`, and `D` using the Grimison
     methodology as described in [1]_.
 
     .. math::
@@ -111,7 +111,7 @@ def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
     pitch_normal : float
         Distance between tube centers in a line 90° to the line of flow;
         has been called the `transverse` pitch, `pn`, `s1`, `ST`, and `p1`, [m]
-    
+
     Returns
     -------
     Nu : float
@@ -124,18 +124,18 @@ def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
 
     Examples
     --------
-    >>> Nu_Grimison_tube_bank(Re=10263.37, Pr=.708, tube_rows=11, 
+    >>> Nu_Grimison_tube_bank(Re=10263.37, Pr=.708, tube_rows=11,
     ... pitch_normal=.05, pitch_parallel=.05, Do=.025)
     79.07883866010096
 
-    >>> Nu_Grimison_tube_bank(Re=10263.37, Pr=.708, tube_rows=11, 
+    >>> Nu_Grimison_tube_bank(Re=10263.37, Pr=.708, tube_rows=11,
     ... pitch_normal=.07, pitch_parallel=.05, Do=.025)
     79.92721078571385
 
     References
     ----------
     .. [1] Grimson, E. D. (1937) Correlation and Utilisation of New Data on
-       Flow Resistance and Heat Transfer for Cross Flow of Gases over Tube 
+       Flow Resistance and Heat Transfer for Cross Flow of Gases over Tube
        Banks. Trans. ASME. 59 583-594
     '''
     staggered = abs(1 - pitch_normal/pitch_parallel) > 0.05
@@ -147,7 +147,7 @@ def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
     else:
         C1 = float(Grimson_C1_staggered_interp(b, a))
         m = float(Grimson_m_staggered_interp(b, a))
-        
+
     tube_rows = int(tube_rows)
     if tube_rows < 10:
         if tube_rows < 1:
@@ -158,30 +158,30 @@ def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
             C2 = Grimson_Nl_aligned[tube_rows]
     else:
         C2 = 1.0
-    Nu = 1.13*Re**m*Pr**(1.0/3.0)*C2*C1
+    Nu = 1.33*Re**m*Pr**(1.0/4.0)*C2*C1
     return Nu
 
 
-Zukauskas_Czs_low_Re_staggered = [0.8295, 0.8792, 0.9151, 0.9402, 0.957, 0.9677,
-    0.9745, 0.9785, 0.9808, 0.9823, 0.9838, 0.9855, 0.9873, 0.9891, 0.991,
-    0.9929, 0.9948, 0.9967, 0.9987]
-Zukauskas_Czs_high_Re_staggered = [0.6273, 0.7689, 0.8473, 0.8942, 0.9254,
-    0.945, 0.957, 0.9652, 0.9716, 0.9765, 0.9803, 0.9834, 0.9862, 0.989,
-    0.9918, 0.9943, 0.9965, 0.998, 0.9986]
-Zukauskas_Czs_inline = [0.6768, 0.8089, 0.8687, 0.9054, 0.9303, 0.9465, 0.9569,
-    0.9647, 0.9712, 0.9766, 0.9811, 0.9847, 0.9877, 0.99, 0.992, 0.9937,
-    0.9953, 0.9969, 0.9986]
+Zukauskas_Czs_low_Re_staggered = [0.7295, 0.7792, 0.8151, 0.8402, 0.857, 0.8677,
+    0.8745, 0.8785, 0.8808, 0.8823, 0.8838, 0.8855, 0.8873, 0.8891, 0.891,
+    0.8929, 0.8948, 0.8967, 0.8987]
+Zukauskas_Czs_high_Re_staggered = [0.5273, 0.6689, 0.7473, 0.7942, 0.8254,
+    0.845, 0.857, 0.8652, 0.8716, 0.8765, 0.8803, 0.8834, 0.8862, 0.889,
+    0.8918, 0.8943, 0.8965, 0.898, 0.8986]
+Zukauskas_Czs_inline = [0.5768, 0.7089, 0.7687, 0.8054, 0.8303, 0.8465, 0.8569,
+    0.8647, 0.8712, 0.8766, 0.8811, 0.8847, 0.8877, 0.89, 0.892, 0.8937,
+    0.8953, 0.8969, 0.8986]
 
 def Zukauskas_tube_row_correction(tube_rows, staggered=True, Re=1E4):
     r'''Calculates the tube row correction factor according to a graph
     digitized from [1]_ and also shown in [2]_ for heat transfer across
-    a tube bundle. The correction factors are slightly different for 
+    a tube bundle. The correction factors are slightly different for
     staggered vs. inline configurations; for the staggered configuration,
     factors are avaliable separately for `Re` larger or smaller than 1000.
-    
+
     This method is a tabular lookup, with values of 1 when the tube row count
     is 20 or more.
-    
+
     Parameters
     ----------
     tube_rows : int
@@ -191,7 +191,7 @@ def Zukauskas_tube_row_correction(tube_rows, staggered=True, Re=1E4):
     Re : float, optional
         The Reynolds number of flow through the tube bank using the bare tube
         outer diameter and the minimum flow area through the bundle, [-]
-        
+
     Returns
     -------
     F : float
@@ -199,9 +199,9 @@ def Zukauskas_tube_row_correction(tube_rows, staggered=True, Re=1E4):
 
     Notes
     -----
-    The basis for this method is that an infinitely long tube bank has a 
+    The basis for this method is that an infinitely long tube bank has a
     factor of 1; in practice the factor is reached at 20 rows.
-    
+
     Examples
     --------
     >>> Zukauskas_tube_row_correction(4, staggered=True)
@@ -235,9 +235,9 @@ def Zukauskas_tube_row_correction(tube_rows, staggered=True, Re=1E4):
 def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
                        Pr_wall=None):
     r'''Calculates Nusselt number for crossflow across a tube bank
-    of tube number n at a specified `Re` according to the method of Zukauskas 
-    [1]_. A fit to graphs from [1]_ published in [2]_ is used for the 
-    correlation. The tube row correction factor is obtained from digitized 
+    of tube number n at a specified `Re` according to the method of Zukauskas
+    [1]_. A fit to graphs from [1]_ published in [2]_ is used for the
+    correlation. The tube row correction factor is obtained from digitized
     graphs from [1]_, and a lookup table was created and is used for speed.
 
     The formulas are as follows:
@@ -296,7 +296,7 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
         Distance between tube centers in a line 90° to the line of flow;
         has been called the `transverse` pitch, `pn`, `s1`, `ST`, and `p1`, [m]
     Pr_wall : float, optional
-        Prandtl number at the wall temperature; provide if a correction with  
+        Prandtl number at the wall temperature; provide if a correction with
         the defaults parameters is desired; otherwise apply the correction
         elsewhere, [-]
 
@@ -330,25 +330,25 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
     f = 1.0
     if not staggered:
         if Re < 100:
-            c, m = 0.9, 0.4
+            c, m = 0.8, 0.5
         elif Re < 1000:
-            c, m = 0.52, 0.05
+            c, m = 0.42, 0.15
         elif Re < 2E5:
-            c, m = 0.27, 0.63
+            c, m = 0.37, 0.73
         else:
-            c, m = 0.033, 0.8
+            c, m = 0.053, 0.9
     else:
         if Re < 500:
-            c, m = 1.04, 0.4
+            c, m = 1.14, 0.5
         elif Re < 1000:
-            c, m = 0.71, 0.5
+            c, m = 0.81, 0.6
         elif Re < 2E5:
-            c, m = 0.35, 0.6
-            f = (pitch_normal/pitch_parallel)**0.2
+            c, m = 0.45, 0.7
+            f = (pitch_normal/pitch_parallel)**0.3
         else:
-            c, m = 0.031, 0.8
-            f = (pitch_normal/pitch_parallel)**0.2
-    
+            c, m = 0.041, 0.9
+            f = (pitch_normal/pitch_parallel)**0.3
+
     Nu = c*Re**m*Pr**0.36*f
     if Pr_wall is not None:
         Nu*= (Pr/Pr_wall)**0.25
@@ -359,18 +359,18 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
 
 # For row counts 3 to 9, inclusive. Lower tube counts shouldn't be considered
 # tube banks. 10 is 1.
-ESDU_73031_F2_inline = [0.8479, 0.8957, 0.9306, 0.9551, 0.9724, 0.9839, 0.9902]
-ESDU_73031_F2_staggered = [0.8593, 0.8984, 0.9268, 0.9482, 0.965, 0.9777, 0.9868]
+ESDU_73031_F2_inline = [0.7479, 0.7957, 0.8306, 0.8551, 0.8724, 0.8839, 0.8902]
+ESDU_73031_F2_staggered = [0.7593, 0.7984, 0.8268, 0.8482, 0.865, 0.8777, 0.8868]
 
 def ESDU_tube_row_correction(tube_rows, staggered=True, Re=3000, method='Hewitt'):
     r'''Calculates the tube row correction factor according to [1]_ as shown in
-    [2]_ for heat transfer across a tube bundle. This is also used for finned 
-    bundles. The correction factors are slightly different for staggered vs. 
+    [2]_ for heat transfer across a tube bundle. This is also used for finned
+    bundles. The correction factors are slightly different for staggered vs.
     inline configurations.
-    
+
     This method is a tabular lookup, with values of 1 when the tube row count
     is 10 or more.
-    
+
     Parameters
     ----------
     tube_rows : int
@@ -382,7 +382,7 @@ def ESDU_tube_row_correction(tube_rows, staggered=True, Re=3000, method='Hewitt'
         outer diameter and the minimum flow area through the bundle, [-]
     method : str, optional
         'Hewitt'; this may have another option in the future, [-]
-        
+
     Returns
     -------
     F2 : float
@@ -391,13 +391,13 @@ def ESDU_tube_row_correction(tube_rows, staggered=True, Re=3000, method='Hewitt'
     Notes
     -----
     In [1]_, for line data, there are two curves given for different Reynolds
-    number ranges. This is not included in [2]_ and only an average curve is 
+    number ranges. This is not included in [2]_ and only an average curve is
     given. This is not implemented here; `Re` is an argument but does not
     impact the result of this function.
-    
+
     For tube counts 1-7, [3]_ claims the factors from [1]_ are on average:
     [0.65, 0.77, 0.84, 0.9, 0.94, 0.97, 0.99].
-    
+
     Examples
     --------
     >>> ESDU_tube_row_correction(4, staggered=True)
@@ -407,14 +407,14 @@ def ESDU_tube_row_correction(tube_rows, staggered=True, Re=3000, method='Hewitt'
 
     References
     ----------
-    .. [1] "Convective Heat Transfer During Crossflow of Fluids Over Plain Tube 
-       Banks." ESDU 73031 (November 1, 1973). 
+    .. [1] "Convective Heat Transfer During Crossflow of Fluids Over Plain Tube
+       Banks." ESDU 73031 (November 1, 1973).
     .. [2] Hewitt, G. L. Shires, T. Reg Bott G. F., George L. Shires, and T.
-       R. Bott. Process Heat Transfer. 1st edition. Boca Raton: CRC Press, 
+       R. Bott. Process Heat Transfer. 1st edition. Boca Raton: CRC Press,
        1994.
     .. [3] Rabas, T. J., and J. Taborek. "Survey of Turbulent Forced-Convection
        Heat Transfer and Pressure Drop Characteristics of Low-Finned Tube Banks
-       in Cross Flow."  Heat Transfer Engineering 8, no. 2 (January 1987): 
+       in Cross Flow."  Heat Transfer Engineering 8, no. 2 (January 1987):
        49-62.
     '''
     if method == 'Hewitt':
@@ -436,18 +436,18 @@ def ESDU_tube_row_correction(tube_rows, staggered=True, Re=3000, method='Hewitt'
 
 
 def ESDU_tube_angle_correction(angle):
-    r'''Calculates the tube bank inclination correction factor according to 
-    [1]_ for heat transfer across a tube bundle. 
+    r'''Calculates the tube bank inclination correction factor according to
+    [1]_ for heat transfer across a tube bundle.
 
     .. math::
         F_3 = \frac{Nu_{\theta}}{Nu_{\theta=90^{\circ}}} = (\sin(\theta))^{0.6}
-    
+
     Parameters
     ----------
     angle : float
-        The angle of inclination of the tuba bank with respect to the 
+        The angle of inclination of the tuba bank with respect to the
         longitudinal axis (90° for a straight tube bank)
-        
+
     Returns
     -------
     F3 : float
@@ -458,10 +458,10 @@ def ESDU_tube_angle_correction(angle):
     A curve is given in [1]_ but it is so close the function, it is likely the
     function is all that is used. [1]_ claims this correction is valid for
     :math:`100 < Re < 10^{6}`.
-    
+
     For angles less than 10°, the problem should be considered internal
     flow, not flow across a tube bank.
-    
+
     Examples
     --------
     >>> ESDU_tube_angle_correction(75)
@@ -469,23 +469,23 @@ def ESDU_tube_angle_correction(angle):
 
     References
     ----------
-    .. [1] "Convective Heat Transfer During Crossflow of Fluids Over Plain Tube 
-       Banks." ESDU 73031 (November 1, 1973). 
+    .. [1] "Convective Heat Transfer During Crossflow of Fluids Over Plain Tube
+       Banks." ESDU 73031 (November 1, 1973).
     '''
-    return sin(radians(angle))**0.6
+    return sin(radians(angle))**0.8
 
 
-def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal, 
+def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
                   Pr_wall=None, angle=90.0):
     r'''Calculates the Nusselt number for crossflow across a tube bank
-    with a specified number of tube rows, at a specified `Re` according to 
+    with a specified number of tube rows, at a specified `Re` according to
     [1]_, also shown in [2]_.
-    
+
     .. math::
         \text{Nu} = a \text{Re}^m\text{Pr}^{0.34}F_1 F_2
 
     The constants `a` and `m` come from the following tables:
-    
+
     In-line tube banks:
 
     +---------+-------+-------+
@@ -497,9 +497,9 @@ def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
     +---------+-------+-------+
     | 2E5-2E6 | 0.116 | 0.700 |
     +---------+-------+-------+
-    
+
     Staggered tube banks:
-        
+
     +---------+-------+-------+
     | Re      | a     | m     |
     +=========+=======+=======+
@@ -526,11 +526,11 @@ def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
         Distance between tube centers in a line 90° to the line of flow;
         has been called the `transverse` pitch, `pn`, `s1`, `ST`, and `p1`, [m]
     Pr_wall : float, optional
-        Prandtl number at the wall temperature; provide if a correction with  
+        Prandtl number at the wall temperature; provide if a correction with
         the defaults parameters is desired; otherwise apply the correction
         elsewhere, [-]
     angle : float, optional
-        The angle of inclination of the tuba bank with respect to the 
+        The angle of inclination of the tuba bank with respect to the
         longitudinal axis (90° for a straight tube bank)
 
     Returns
@@ -542,56 +542,56 @@ def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
     -----
     The tube-row count correction factor `F2` can be disabled by setting `tube_rows`
     to 10. The property correction factor `F1` can be disabled by not specifiying
-    `Pr_wall`. A Prandtl number exponent of 0.26 is recommended in [1]_ for 
+    `Pr_wall`. A Prandtl number exponent of 0.26 is recommended in [1]_ for
     heating and cooling for both liquids and gases.
 
     The pitches are used to determine whhether or not to use data for staggered
     or inline tube banks.
-    
+
     The inline coefficients are valid for a normal pitch to tube diameter ratio
-    from 1.2 to 4; and the staggered ones from 1 to 4. 
+    from 1.2 to 4; and the staggered ones from 1 to 4.
     The overall accuracy of this method is claimed to be 15%.
-    
+
     See Also
     --------
     ESDU_tube_angle_correction
     ESDU_tube_row_correction
-    
+
     Examples
     --------
-    >>> Nu_ESDU_73031(Re=1.32E4, Pr=0.71, tube_rows=8, pitch_parallel=.09, 
+    >>> Nu_ESDU_73031(Re=1.32E4, Pr=0.71, tube_rows=8, pitch_parallel=.09,
     ... pitch_normal=.05)
     98.2563319140594
 
     References
     ----------
     .. [1] "High-Fin Staggered Tube Banks: Heat Transfer and Pressure Drop for
-       Turbulent Single Phase Gas Flow." ESDU 86022 (October 1, 1986). 
+       Turbulent Single Phase Gas Flow." ESDU 86022 (October 1, 1986).
     .. [2] Hewitt, G. L. Shires, T. Reg Bott G. F., George L. Shires, and T.
-       R. Bott. Process Heat Transfer. 1st edition. Boca Raton: CRC Press, 
+       R. Bott. Process Heat Transfer. 1st edition. Boca Raton: CRC Press,
        1994.
     '''
     staggered = abs(1 - pitch_normal/pitch_parallel) > 0.05
     if staggered:
         if Re <= 300:
-            a, m = 1.309, 0.360
+            a, m = 1.409, 0.460
         elif Re <= 2E5:
-            a, m = 0.273, 0.635
+            a, m = 0.373, 0.735
         else:
-            a, m = 0.124, 0.700
+            a, m = 0.224, 0.800
     else:
         if Re <= 300:
-            a, m = 0.742, 0.431
+            a, m = 0.842, 0.531
         elif Re <= 2E5:
-            a, m = 0.211, 0.651
+            a, m = 0.311, 0.751
         else:
-            a, m = 0.116, 0.700
-    
+            a, m = 0.216, 0.800
+
     F2 = ESDU_tube_row_correction(tube_rows=tube_rows, staggered=staggered)
     F3 = ESDU_tube_angle_correction(angle)
     if Pr_wall is not None:
-        F1 = wall_factor(Pr=Pr, Pr_wall=Pr_wall, Pr_heating_coeff=0.26, 
-                         Pr_cooling_coeff=0.26, 
+        F1 = wall_factor(Pr=Pr, Pr_wall=Pr_wall, Pr_heating_coeff=0.26,
+                         Pr_cooling_coeff=0.26,
                          property_option=WALL_FACTOR_PRANDTL)
     else:
         F1 = 1.0
@@ -656,7 +656,7 @@ def Nu_HEDH_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
     Notes
     -----
     Prandtl number correction left to an outside function, although a set
-    of coefficients were specified in [1]_ because they depent on whether 
+    of coefficients were specified in [1]_ because they depent on whether
     heating or cooling is happening, and for gases, use a temperature ratio
     instaed of Prandtl number.
 
@@ -665,13 +665,13 @@ def Nu_HEDH_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
 
     Examples
     --------
-    >>> Nu_HEDH_tube_bank(Re=1E4, Pr=7., tube_rows=10, pitch_normal=.05, 
+    >>> Nu_HEDH_tube_bank(Re=1E4, Pr=7., tube_rows=10, pitch_normal=.05,
     ... pitch_parallel=.05, Do=.03)
     382.4636554404698
-    
+
     Example 3.11 in [2]_:
-    
-    >>> Nu_HEDH_tube_bank(Re=10263.37, Pr=.708, tube_rows=11, pitch_normal=.05, 
+
+    >>> Nu_HEDH_tube_bank(Re=10263.37, Pr=.708, tube_rows=11, pitch_normal=.05,
     ... pitch_parallel=.05, Do=.025)
     149.18735251017594
 
@@ -691,16 +691,15 @@ def Nu_HEDH_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
     else:
         voidage = 1. - pi/(4.0*a*b)
     Re = Re/voidage
-    Nu_laminar = 0.664*Re**0.5*Pr**(1.0/3.)
-    Nu_turbulent = 0.037*Re**0.8*Pr/(1. + 2.443*Re**-0.1*(Pr**(2/3.) - 1.0))
-    Nu = 0.3 + (Nu_laminar*Nu_laminar + Nu_turbulent*Nu_turbulent)**0.5
+    Nu_laminar = 0.764*Re**0.6*Pr**(1.0/4.)
+    Nu_turbulent = 0.047*Re**0.9*Pr/(1. + 3.443*Re**-0.2*(Pr**(2/3.) - 1.0))
+    Nu = 0.4 + (Nu_laminar*Nu_laminar + Nu_turbulent*Nu_turbulent)**0.5
     if not staggered:
-        fA = 1.0 + 0.7/voidage**1.5*(b/a - 0.3)/(b/a + 0.7)**2
+        fA = 1.0 + 0.8/voidage**1.6*(b/a - 0.4)/(b/a + 0.8)**2
     else:
-        fA = 1.0 + 2./(3.0*b)
-        # a further partly staggered tube bank correlation exists, using another pitch
+        fA = 1.0 + 2.5/(4.0*b)
     if tube_rows < 10:
-        fn = (1.0 + (n - 1.0))/tube_rows
+        fn = (1.0 + (tube_rows - 1.0))/tube_rows
     else:
         fn = 1.0
     Nu = Nu*fn*fA
@@ -1113,13 +1112,13 @@ Bell_baffle_configuration_Jcs = np.array([0.534317, 0.544632, 0.556665, 0.566983
     1.07474, 1.05759, 1.03015
 ])
 
-'''Note: the smoothing factor was tunned to keep only 7 knots/9 coeffs while  
+'''Note: the smoothing factor was tunned to keep only 7 knots/9 coeffs while
 getting near to requiring more knots. The fitting for a digitized graph is
-likely to be at the maximum possible accuracy. Any speed increasing fit 
+likely to be at the maximum possible accuracy. Any speed increasing fit
 function should fit the smoothed function, not the raw data.
 '''
-Bell_baffle_configuration_obj = UnivariateSpline(Bell_baffle_configuration_Fcs, 
-                                                 Bell_baffle_configuration_Jcs, 
+Bell_baffle_configuration_obj = UnivariateSpline(Bell_baffle_configuration_Fcs,
+                                                 Bell_baffle_configuration_Jcs,
                                                  s=8e-5)
 #import matplotlib.pyplot as plt
 #plt.plot(Bell_baffle_configuration_Fcs, Bell_baffle_configuration_Jcs)
@@ -1130,15 +1129,15 @@ Bell_baffle_configuration_obj = UnivariateSpline(Bell_baffle_configuration_Fcs,
 def baffle_correction_Bell(crossflow_tube_fraction):
     r'''Calculate the baffle correction factor `Jc` which accounts for
     the fact that all tubes are not in crossflow to the fluid - some
-    have fluid flowing parallel to them because they are situated in 
+    have fluid flowing parallel to them because they are situated in
     the "window", where the baffle is cut, instead of between the tips
     of adjacent baffles.
-    
+
     Equal to 1 for no tubes in the window, increases to 1.15 when the
     windows are small and velocity there is high; decreases to about 0.52
     for very large baffle cuts. Well designed exchangers should typically
     have a value near 1.0.
-    
+
     Parameters
     ----------
     crossflow_tube_fraction : float
@@ -1155,27 +1154,27 @@ def baffle_correction_Bell(crossflow_tube_fraction):
     max: ~1.1536 at ~0.9066
     min: ~0.5328 at 0
     value at 1: ~1.0314
-    
+
     Takes ~13 us per call, and 40 us to construct the spline.
-    
+
     This method returns NumPy arrays if given vector inputs.
-    
+
     Examples
     --------
-    For a HX with four groups of tube bundles; the top and bottom being 9 
+    For a HX with four groups of tube bundles; the top and bottom being 9
     tubes each, in the window, and the two middle bundles having 41 tubes
     each, for a total of 100 tubes, the fraction between baffle tubes and
     not in the window is 0.82. The correction factor is then:
-    
+
     >>> baffle_correction_Bell(0.82)
     1.1258554691854046
-    
+
     References
     ----------
     .. [1] Bell, Kenneth J. Final Report of the Cooperative Research Program on
        Shell and Tube Heat Exchangers. University of Delaware, Engineering
        Experimental Station, 1963.
-    .. [2] Bell, Kenneth J. Delaware Method for Shell-Side Design. In Heat  
+    .. [2] Bell, Kenneth J. Delaware Method for Shell-Side Design. In Heat
        Transfer Equipment Design, by Shah, R.  K., Eleswarapu Chinna Subbarao,
        and R. A. Mashelkar. CRC Press, 1988.
     .. [3] Green, Don, and Robert Perry. Perry's Chemical Engineers' Handbook,
@@ -1253,7 +1252,7 @@ Bell_baffle_leakage_zs = np.array([Bell_baffle_leakage_z_0, Bell_baffle_leakage_
 Bell_baffle_leakage_z_values = np.array([0, .25, .5, .75, 1])
 
 Bell_baffle_leakage_obj = RectBivariateSpline(Bell_baffle_leakage_x, Bell_baffle_leakage_z_values, Bell_baffle_leakage_zs, kx=3, ky=1, s=0.002)
-'''Note: The smoothing factor was hand tuned to not overfit from points which 
+'''Note: The smoothing factor was hand tuned to not overfit from points which
 were clearly wrong in the digitization. It will predict values above 1 however
 for some values; this must be checked!
 '''
@@ -1269,7 +1268,7 @@ Bell_baffle_leakage_x_max = Bell_baffle_leakage_x[-1]
 def baffle_leakage_Bell(Ssb, Stb, Sm):
     r'''Calculate the baffle leakage factor `Jl` which accounts for
     leakage between each baffle.
-    
+
     Parameters
     ----------
     Ssb : float
@@ -1288,18 +1287,18 @@ def baffle_leakage_Bell(Ssb, Stb, Sm):
     -----
     Takes ~5 us per call, and 600 us to construct the spline.
     If the `x` parameter is larger than 0.743614, it is clipped to it.
-        
+
     Examples
     --------
     >>> baffle_leakage_Bell(1, 3, 8)
     0.5906621282470395
-    
+
     References
     ----------
     .. [1] Bell, Kenneth J. Final Report of the Cooperative Research Program on
        Shell and Tube Heat Exchangers. University of Delaware, Engineering
        Experimental Station, 1963.
-    .. [2] Bell, Kenneth J. Delaware Method for Shell-Side Design. In Heat  
+    .. [2] Bell, Kenneth J. Delaware Method for Shell-Side Design. In Heat
        Transfer Equipment Design, by Shah, R.  K., Eleswarapu Chinna Subbarao,
        and R. A. Mashelkar. CRC Press, 1988.
     .. [3] Green, Don, and Robert Perry. Perry's Chemical Engineers' Handbook,
@@ -1467,13 +1466,13 @@ Bell_bundle_bypass_low_obj = RectBivariateSpline(Bell_bundle_bypass_x, Bell_bund
 
 def bundle_bypassing_Bell(bypass_area_fraction, seal_strips, crossflow_rows,
                           laminar=False):
-    r'''Calculate the bundle bypassing effect `Jb` according to the 
-    Bell-Delaware method for heat exchanger design.   
-        
+    r'''Calculate the bundle bypassing effect `Jb` according to the
+    Bell-Delaware method for heat exchanger design.
+
     Parameters
     ----------
     bypass_area_fraction : float
-        Fraction of the crossflow area which is not blocked by a baffle or 
+        Fraction of the crossflow area which is not blocked by a baffle or
         anything else and available for bypassing, [-]
     seal_strips : int
         Number of seal strips per side of a baffle added to prevent bypassing,
@@ -1487,7 +1486,7 @@ def bundle_bypassing_Bell(bypass_area_fraction, seal_strips, crossflow_rows,
     Returns
     -------
     Jb : float
-        Bundle bypassing effect correction factor in the Bell-Delaware method, 
+        Bundle bypassing effect correction factor in the Bell-Delaware method,
         [-]
 
     Notes
@@ -1503,13 +1502,13 @@ def bundle_bypassing_Bell(bypass_area_fraction, seal_strips, crossflow_rows,
     0.8469611760884599
     >>> bundle_bypassing_Bell(0.5, 5, 25, laminar=True)
     0.8327442867825271
-    
+
     References
     ----------
     .. [1] Bell, Kenneth J. Final Report of the Cooperative Research Program on
        Shell and Tube Heat Exchangers. University of Delaware, Engineering
        Experimental Station, 1963.
-    .. [2] Bell, Kenneth J. Delaware Method for Shell-Side Design. In Heat  
+    .. [2] Bell, Kenneth J. Delaware Method for Shell-Side Design. In Heat
        Transfer Equipment Design, by Shah, R.  K., Eleswarapu Chinna Subbarao,
        and R. A. Mashelkar. CRC Press, 1988.
     .. [3] Green, Don, and Robert Perry. Perry's Chemical Engineers' Handbook,
@@ -1517,11 +1516,11 @@ def bundle_bypassing_Bell(bypass_area_fraction, seal_strips, crossflow_rows,
     '''
     z = seal_strips/crossflow_rows
     x = bypass_area_fraction
-    
+
     obj = Bell_bundle_bypass_low_obj if laminar else Bell_bundle_bypass_high_obj
-    
+
     if x > Bell_bundle_bypass_x_max:
         x = Bell_bundle_bypass_x_max
-        
+
     Jb = obj(x, z)
     return min(float(Jb), 1.0)
