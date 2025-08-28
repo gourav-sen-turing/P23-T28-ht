@@ -341,9 +341,9 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
         elif Re <= 20000:
             c, m = 0.27, 0.63
         elif Re <= 200000:
-            c, m = 0.03814, 0.8
+            c, m = 0.03813851, 0.8
         else:
-            c, m = 0.03814, 0.8
+            c, m = 0.033, 0.8
     else:
         if Re <= 500:
             c, m = 1.04, 0.4

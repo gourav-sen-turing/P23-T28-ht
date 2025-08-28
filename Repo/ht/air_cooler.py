@@ -666,7 +666,7 @@ def h_ESDU_low_fin(m, A, A_min, A_increase, A_fin,
     V_max = m/(A_min*rho)
     Re = Reynolds(V=V_max, D=tube_diameter, rho=rho, mu=mu)
     Pr = Prandtl(Cp=Cp, mu=mu, k=k)
-    Nu = (0.17083*Re**0.7*(bare_length/fin_height)**0.36
+    Nu = (0.1708109*Re**0.7*(bare_length/fin_height)**0.36
           *(pitch_normal/tube_diameter)**0.06
           *(fin_height/tube_diameter)**0.11*Pr**0.36)
 
@@ -1012,7 +1012,7 @@ def dP_ESDU_low_fin(m, A_min, A_increase, flow_area_contraction_ratio,
     '''
     Vmax = m/(A_min*rho)
     Re = Vmax*tube_diameter*rho/mu
-    Kf = (4.7163*Re**-0.286*(fin_height/bare_length)**0.51
+    Kf = (4.719836*Re**-0.286*(fin_height/bare_length)**0.51
           *((pitch_normal-tube_diameter)/(pitch_parallel-tube_diameter))**0.536
           *(tube_diameter/(pitch_normal-tube_diameter))**0.36)
     Ka = 1.0 + flow_area_contraction_ratio*flow_area_contraction_ratio
