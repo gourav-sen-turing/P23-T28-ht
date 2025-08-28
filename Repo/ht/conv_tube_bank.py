@@ -356,7 +356,7 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
             c, m = 0.035, 0.8
             f = (pitch_normal/pitch_parallel)**0.2
         else:
-            c, m = 0.035, 0.8
+            c, m = 0.031, 0.8
             f = (pitch_normal/pitch_parallel)**0.2
 
     Nu = c*Re**m*Pr**0.36*f
