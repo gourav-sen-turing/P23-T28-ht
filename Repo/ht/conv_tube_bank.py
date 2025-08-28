@@ -23,7 +23,7 @@ SOFTWARE.'''
 from __future__ import division
 from math import pi, sin, acos, radians
 from scipy.constants import g
-from scipy.interpolate import  UnivariateSpline, interp2d, RectBivariateSpline
+from scipy.interpolate import UnivariateSpline, RectBivariateSpline, LinearNDInterpolator
 import numpy as np
 from ht.core import wall_factor, WALL_FACTOR_PRANDTL
 
@@ -31,7 +31,7 @@ __all__ = ['dP_Kern', 'Kern_f_Re', 'dP_Zukauskas', 'dP_staggered_f',
            'dP_staggered_correction', 'dP_inline_f', 'dP_inline_correction',
            'Nu_ESDU_73031', 'Nu_Zukauskas_Bejan','Nu_HEDH_tube_bank',
            'Nu_Grimison_tube_bank',
-           'Zukauskas_tube_row_correction', 
+           'Zukauskas_tube_row_correction',
            'ESDU_tube_row_correction',
            'ESDU_tube_angle_correction',
        'baffle_correction_Bell', 'baffle_leakage_Bell',
@@ -78,12 +78,12 @@ Grimson_C1_staggered = np.array([0.518, 0.451, 0.404, 0.31, 0.497, 0.505, 0.46,
                                  0.482, 0.44, 0.213, 0.401, 0.518, 0.522,
                                  0.488, 0.449, 0.428])
 
-Grimson_m_staggered_interp = interp2d(Grimson_ST_staggered,
-                                      Grimson_SL_staggered,
-                                      Grimson_m_staggered, kind='linear')
-Grimson_C1_staggered_interp = interp2d(Grimson_ST_staggered,
-                                       Grimson_SL_staggered,
-                                       Grimson_C1_staggered, kind='linear')
+Grimson_m_staggered_interp = LinearNDInterpolator(np.column_stack((Grimson_ST_staggered,
+                                                                   Grimson_SL_staggered)),
+                                                  Grimson_m_staggered)
+Grimson_C1_staggered_interp = LinearNDInterpolator(np.column_stack((Grimson_ST_staggered,
+                                                                    Grimson_SL_staggered)),
+                                                   Grimson_C1_staggered)
 
 
 def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
@@ -145,32 +145,32 @@ def Nu_Grimison_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
         C1 = float(Grimison_C1_aligned_interp(b, a))
         m = float(Grimison_m_aligned_interp(b, a))
     else:
-        C1 = float(Grimson_C1_staggered_interp(b, a))
-        m = float(Grimson_m_staggered_interp(b, a))
+        C1 = float(Grimson_C1_staggered_interp(a, b))
+        m = float(Grimson_m_staggered_interp(a, b))
 
     tube_rows = int(tube_rows)
     if tube_rows < 10:
         if tube_rows < 1:
             tube_rows = 1
         if staggered:
-            C2 = Grimson_Nl_staggered[tube_rows]
+            C2 = Grimson_Nl_staggered[tube_rows-1]
         else:
-            C2 = Grimson_Nl_aligned[tube_rows]
+            C2 = Grimson_Nl_aligned[tube_rows-1]
     else:
         C2 = 1.0
-    Nu = 1.33*Re**m*Pr**(1.0/4.0)*C2*C1
+    Nu = 1.13*C1*Re**m*Pr**(1.0/3.0)*C2
     return Nu
 
 
-Zukauskas_Czs_low_Re_staggered = [0.7295, 0.7792, 0.8151, 0.8402, 0.857, 0.8677,
-    0.8745, 0.8785, 0.8808, 0.8823, 0.8838, 0.8855, 0.8873, 0.8891, 0.891,
-    0.8929, 0.8948, 0.8967, 0.8987]
-Zukauskas_Czs_high_Re_staggered = [0.5273, 0.6689, 0.7473, 0.7942, 0.8254,
-    0.845, 0.857, 0.8652, 0.8716, 0.8765, 0.8803, 0.8834, 0.8862, 0.889,
-    0.8918, 0.8943, 0.8965, 0.898, 0.8986]
-Zukauskas_Czs_inline = [0.5768, 0.7089, 0.7687, 0.8054, 0.8303, 0.8465, 0.8569,
-    0.8647, 0.8712, 0.8766, 0.8811, 0.8847, 0.8877, 0.89, 0.892, 0.8937,
-    0.8953, 0.8969, 0.8986]
+Zukauskas_Czs_low_Re_staggered = [0.8295, 0.8792, 0.9151, 0.9402, 0.957, 0.9677,
+    0.9745, 0.9785, 0.9808, 0.9823, 0.9838, 0.9855, 0.9873, 0.9891, 0.991,
+    0.9929, 0.9948, 0.9967, 0.9987]
+Zukauskas_Czs_high_Re_staggered = [0.6273, 0.7689, 0.8473, 0.8942, 0.9254,
+    0.945, 0.957, 0.9652, 0.9716, 0.9765, 0.9803, 0.9834, 0.9862, 0.989,
+    0.9918, 0.9943, 0.9965, 0.998, 0.9986]
+Zukauskas_Czs_inline = [0.6768, 0.8089, 0.8687, 0.9054, 0.9303, 0.9465, 0.9569,
+    0.9647, 0.9712, 0.9766, 0.9811, 0.9847, 0.9877, 0.99, 0.992, 0.9937,
+    0.9953, 0.9969, 0.9986]
 
 def Zukauskas_tube_row_correction(tube_rows, staggered=True, Re=1E4):
     r'''Calculates the tube row correction factor according to a graph
@@ -330,24 +330,24 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
     f = 1.0
     if not staggered:
         if Re < 100:
-            c, m = 0.8, 0.5
+            c, m = 0.9, 0.4
         elif Re < 1000:
-            c, m = 0.42, 0.15
-        elif Re < 2E5:
-            c, m = 0.37, 0.73
+            c, m = 0.52, 0.5
+        elif Re < 2E4:
+            c, m = 0.27, 0.63
         else:
-            c, m = 0.053, 0.9
+            c, m = 0.033, 0.8
     else:
         if Re < 500:
-            c, m = 1.14, 0.5
+            c, m = 1.04, 0.4
         elif Re < 1000:
-            c, m = 0.81, 0.6
-        elif Re < 2E5:
-            c, m = 0.45, 0.7
-            f = (pitch_normal/pitch_parallel)**0.3
+            c, m = 0.71, 0.5
+        elif Re < 2E4:
+            c, m = 0.35, 0.6
+            f = (pitch_normal/pitch_parallel)**0.2
         else:
-            c, m = 0.041, 0.9
-            f = (pitch_normal/pitch_parallel)**0.3
+            c, m = 0.031, 0.8
+            f = (pitch_normal/pitch_parallel)**0.2
 
     Nu = c*Re**m*Pr**0.36*f
     if Pr_wall is not None:
@@ -359,8 +359,8 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
 
 # For row counts 3 to 9, inclusive. Lower tube counts shouldn't be considered
 # tube banks. 10 is 1.
-ESDU_73031_F2_inline = [0.7479, 0.7957, 0.8306, 0.8551, 0.8724, 0.8839, 0.8902]
-ESDU_73031_F2_staggered = [0.7593, 0.7984, 0.8268, 0.8482, 0.865, 0.8777, 0.8868]
+ESDU_73031_F2_inline = [0.8479, 0.8957, 0.9306, 0.9551, 0.9724, 0.9839, 0.9902]
+ESDU_73031_F2_staggered = [0.8593, 0.8984, 0.9268, 0.9482, 0.965, 0.9777, 0.9868]
 
 def ESDU_tube_row_correction(tube_rows, staggered=True, Re=3000, method='Hewitt'):
     r'''Calculates the tube row correction factor according to [1]_ as shown in
@@ -472,7 +472,7 @@ def ESDU_tube_angle_correction(angle):
     .. [1] "Convective Heat Transfer During Crossflow of Fluids Over Plain Tube
        Banks." ESDU 73031 (November 1, 1973).
     '''
-    return sin(radians(angle))**0.8
+    return sin(radians(angle))**0.6
 
 
 def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
@@ -574,18 +574,18 @@ def Nu_ESDU_73031(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
     staggered = abs(1 - pitch_normal/pitch_parallel) > 0.05
     if staggered:
         if Re <= 300:
-            a, m = 1.409, 0.460
+            a, m = 1.309, 0.360
         elif Re <= 2E5:
-            a, m = 0.373, 0.735
+            a, m = 0.273, 0.635
         else:
-            a, m = 0.224, 0.800
+            a, m = 0.124, 0.700
     else:
         if Re <= 300:
-            a, m = 0.842, 0.531
+            a, m = 0.742, 0.431
         elif Re <= 2E5:
-            a, m = 0.311, 0.751
+            a, m = 0.211, 0.651
         else:
-            a, m = 0.216, 0.800
+            a, m = 0.116, 0.700
 
     F2 = ESDU_tube_row_correction(tube_rows=tube_rows, staggered=staggered)
     F3 = ESDU_tube_angle_correction(angle)
@@ -690,14 +690,14 @@ def Nu_HEDH_tube_bank(Re, Pr, Do, tube_rows, pitch_parallel, pitch_normal):
         voidage = 1. - pi/(4.0*a)
     else:
         voidage = 1. - pi/(4.0*a*b)
-    Re = Re/voidage
-    Nu_laminar = 0.764*Re**0.6*Pr**(1.0/4.)
-    Nu_turbulent = 0.047*Re**0.9*Pr/(1. + 3.443*Re**-0.2*(Pr**(2/3.) - 1.0))
-    Nu = 0.4 + (Nu_laminar*Nu_laminar + Nu_turbulent*Nu_turbulent)**0.5
+    Re_adj = Re/voidage
+    Nu_laminar = 0.664*Re_adj**0.5*Pr**(1.0/3.)
+    Nu_turbulent = 0.037*Re_adj**0.8*Pr/(1. + 2.443*Re_adj**-0.1*(Pr**(2/3.) - 1.0))
+    Nu = 0.3 + (Nu_laminar*Nu_laminar + Nu_turbulent*Nu_turbulent)**0.5
     if not staggered:
-        fA = 1.0 + 0.8/voidage**1.6*(b/a - 0.4)/(b/a + 0.8)**2
+        fA = 1.0 + 0.7/voidage**1.5*(b/a - 0.3)/(b/a + 0.7)**2
     else:
-        fA = 1.0 + 2.5/(4.0*b)
+        fA = 1.0 + 2.0/(3.0*b)
     if tube_rows < 10:
         fn = (1.0 + (tube_rows - 1.0))/tube_rows
     else:
@@ -1388,7 +1388,7 @@ Bell_bundle_bypass_high_obj = RectBivariateSpline(Bell_bundle_bypass_x, Bell_bun
 
 #for ys in Bell_bundle_bypass_z_high.T:
 #    plt.plot(Bell_bundle_bypass_x, ys)
-#    
+#
 #for z in Bell_bundle_bypass_z_values:
 #    xs = np.linspace(min(Bell_bundle_bypass_x), max(Bell_bundle_bypass_x), 1000)
 #    ys = np.clip(Bell_bundle_bypass_high_obj(xs, z), 0, 1)
@@ -1456,7 +1456,7 @@ Bell_bundle_bypass_low_obj = RectBivariateSpline(Bell_bundle_bypass_x, Bell_bund
 
 #for ys in Bell_bundle_bypass_z_low.T:
 #    plt.plot(Bell_bundle_bypass_x, ys)
-#    
+#
 #for z in Bell_bundle_bypass_z_values:
 #    xs = np.linspace(min(Bell_bundle_bypass_x), max(Bell_bundle_bypass_x), 1000)
 #    ys = np.clip(Bell_bundle_bypass_low_obj(xs, z), 0, 1)
