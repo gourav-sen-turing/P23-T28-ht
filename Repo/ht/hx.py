@@ -4147,8 +4147,8 @@ def get_tube_TEMA(NPS=None, BWG=None, Do=None, Di=None, tmin=None):
 
 TEMA_Ls_imperial = [96., 120., 144., 192., 240.] # inches
 TEMA_Ls = [2.438, 3.048, 3.658, 4.877, 6.096]
-HTRI_Ls_imperial = []
-HTRI_Ls = []
+HTRI_Ls_imperial = [96., 120., 144., 192., 240.] # inches
+HTRI_Ls = [2.438, 3.048, 3.658, 4.877, 6.096]
 
 
 # Shells up to 120 inch in diameter.
@@ -4388,13 +4388,13 @@ _L_unsupported_Do = [0.25, 0.375, 0.5, 0.628, 0.75, 0.875, 1., 1.25, 1.5,
                           2., 2.5, 3.]
 _L_unsupported_steel = [0.66, 0.889, 1.118, 1.321, 1.524, 1.753, 1.88, 2.235,
                         2.54, 3.175, 3.175, 3.175]
-_L_unsupported_aluminium = [0.559, 0.762, 0.965, 1.143, 1.321, 1.524, 1.626, 
+_L_unsupported_aluminium = [0.559, 0.762, 0.965, 1.143, 1.321, 1.524, 1.626,
                             1.93, 2.21, 2.794, 2.794, 2.794]
 
 
 def L_unsupported_max(Do, material='CS'):
     r'''Determines the maximum length of a heat exchanger tube can go without
-    a support, acording to TEMA [1]_. The limits provided apply for the 
+    a support, acording to TEMA [1]_. The limits provided apply for the
     worst-case temperature allowed for the material to be used at.
 
     Parameters
@@ -4411,18 +4411,18 @@ def L_unsupported_max(Do, material='CS'):
 
     Notes
     -----
-    The 'CS' results is also listed as representing high alloy steel, low 
+    The 'CS' results is also listed as representing high alloy steel, low
     alloy steel, nickel-copper, nickel, and nickel-chromium-iron alloys.
     The 'aluminium' results are those of copper and copper alloys and
     also titanium alloys.
-    
-    The maximum and minimum tube outer diameter tabulated are 3 inch and 1/4  
+
+    The maximum and minimum tube outer diameter tabulated are 3 inch and 1/4
     inch respectively. The result is returned for the nearest tube diameter
-    equal or smaller than the provided diameter, which helps ensures the 
-    returned tube length will not be optimistic. However, if the diameter is 
+    equal or smaller than the provided diameter, which helps ensures the
+    returned tube length will not be optimistic. However, if the diameter is
     under 0.25 inches, the result will be optimistic!
-    
-    
+
+
     Examples
     --------
     >>> L_unsupported_max(Do=.0254, material='CS')
@@ -5983,14 +5983,14 @@ def Ntubes_Perrys(DBundle, Do, Ntp, angle=30):
     Perry's equation 11-74.
     Pitch equal to 1.25 times the tube outside diameter
     No other source for this equation is given.
-    Experience suggests this is accurate to 40 tubes, but is often around 20 
+    Experience suggests this is accurate to 40 tubes, but is often around 20
     tubes off.
 
     Examples
     --------
     >>> Ntubes_Perrys(DBundle=1.184, Do=.028, Ntp=2, angle=45)
     803
-    
+
     References
     ----------
     .. [1] Green, Don, and Robert Perry. Perry's Chemical Engineers' Handbook,
@@ -6055,7 +6055,7 @@ def Ntubes_VDI(DBundle=None, Ntp=None, Do=None, pitch=None, angle=30.):
 
     Examples
     --------
-    >>> Ntubes_VDI(DBundle=1.184, Ntp=2, Do=.028, pitch=.036, angle=30) 
+    >>> Ntubes_VDI(DBundle=1.184, Ntp=2, Do=.028, pitch=.036, angle=30)
     966
 
     References
@@ -6164,9 +6164,9 @@ def Ntubes_HEDH(DBundle=None, Do=None, pitch=None, angle=30):
 
     .. math::
         N = \frac{0.78(D_{bundle} - D_o)^2}{C_1(\text{pitch})^2}
-        
+
     C1 = 0.866 for 30° and 60° layouts, and 1 for 45 and 90° layouts.
-        
+
     Parameters
     ----------
     DBundle : float
@@ -6211,7 +6211,7 @@ def Ntubes_HEDH(DBundle=None, Do=None, pitch=None, angle=30):
 
 def DBundle_for_Ntubes_HEDH(N, Do, pitch, angle=30):
     r'''A rough equation presented in the HEDH for estimating the tube bundle
-    diameter necessary to fit a given number of tubes. 
+    diameter necessary to fit a given number of tubes.
     No accuracy estimation given. Only 1 pass is supported.
 
     .. math::
@@ -6265,11 +6265,11 @@ def Ntubes(DBundle, Do, pitch, Ntp=1, angle=30, Method=None,
            AvailableMethods=False):
     r'''Calculates the number of tubes which can fit in a heat exchanger.
     The tube count is effected by the pitch, number of tube passes, and angle.
-    
+
     The result is an exact number of tubes and is calculated by a very accurate
     method using number theory by default. This method is available only up to
     100,000 tubes.
-    
+
     Parameters
     ----------
     DBundle : float
@@ -6305,14 +6305,14 @@ def Ntubes(DBundle, Do, pitch, Ntp=1, angle=30, Method=None,
     Ntubes_VDI
     Ntubes_HEDH
     size_bundle_from_tubecount
-    
+
     Examples
     --------
     >>> Ntubes(DBundle=1.2, Do=0.025, pitch=0.03125)
     1285
-    
+
     The approximations are pretty good too:
-        
+
     >>> Ntubes(DBundle=1.2, Do=0.025, pitch=0.03125, Method='Perry')
     1297
     >>> Ntubes(DBundle=1.2, Do=0.025, pitch=0.03125, Method='VDI')
@@ -6353,11 +6353,11 @@ def size_bundle_from_tubecount(N, Do, pitch, Ntp=1, angle=30, Method=None,
     r'''Calculates the outer diameter of a tube bundle containing a specified
     number of tubes.
     The tube count is effected by the pitch, number of tube passes, and angle.
-    
+
     The result is an exact number of tubes and is calculated by a very accurate
     method using number theory by default. This method is available only up to
     100,000 tubes.
-    
+
     Parameters
     ----------
     N : int
@@ -6392,11 +6392,11 @@ def size_bundle_from_tubecount(N, Do, pitch, Ntp=1, angle=30, Method=None,
     DBundle_for_Ntubes_Phadkeb
     D_for_Ntubes_VDI
     DBundle_for_Ntubes_HEDH
-    
+
     Notes
     -----
     The 'Perry' method is solved with a numerical solver and is very unreliable.
-    
+
     Examples
     --------
     >>> size_bundle_from_tubecount(N=1285, Do=0.025, pitch=0.03125)
@@ -6416,7 +6416,7 @@ def size_bundle_from_tubecount(N, Do, pitch, Ntp=1, angle=30, Method=None,
         return list_methods()
     if not Method:
         Method = 'Phadkeb'
-        
+
     if Method == 'Phadkeb':
         return DBundle_for_Ntubes_Phadkeb(Ntubes=N, Ntp=Ntp, Do=Do, pitch=pitch, angle=angle)
     elif Method == 'VDI':
