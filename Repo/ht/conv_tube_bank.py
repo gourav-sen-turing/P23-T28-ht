@@ -39,7 +39,7 @@ __all__ = ['dP_Kern', 'Kern_f_Re', 'dP_Zukauskas', 'dP_staggered_f',
 
 
 # Applies for row 1-9.
-Grimson_Nl_aligned = [0.64, 0.8, 0.87, 0.9, 0.92, 0.94, 0.96, 0.98, 0.99]
+Grimson_Nl_aligned = [0.64, 0.8, 0.87, 0.9, 0.92, 0.94, 0.98, 0.98, 0.99]
 Grimson_Nl_staggered = [0.68, 0.75, 0.83, 0.89, 0.92, 0.95, 0.97, 0.98, 0.99]
 
 
@@ -341,9 +341,9 @@ def Nu_Zukauskas_Bejan(Re, Pr, tube_rows, pitch_parallel, pitch_normal,
         elif Re <= 20000:
             c, m = 0.27, 0.63
         elif Re <= 200000:
-            c, m = 0.033, 0.8
+            c, m = 0.03814, 0.8
         else:
-            c, m = 0.033, 0.8
+            c, m = 0.03814, 0.8
     else:
         if Re <= 500:
             c, m = 1.04, 0.4
