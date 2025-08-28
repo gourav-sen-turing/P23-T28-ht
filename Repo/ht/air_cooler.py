@@ -391,7 +391,7 @@ def h_Briggs_Young(m, A, A_min, A_increase, A_fin, A_tube_showing,
     Re = Reynolds(V=V_max, D=tube_diameter, rho=rho, mu=mu)
     Pr = Prandtl(Cp=Cp, mu=mu, k=k)
 
-    Nu = 0.194*Re**0.581*Pr**(1/4.)*(bare_length/fin_height)**0.3*(bare_length/fin_thickness)**0.2134
+    Nu = 0.134*Re**0.681*Pr**(1/3.)*(bare_length/fin_height)**0.2*(bare_length/fin_thickness)**0.1134
 
     h = k/tube_diameter*Nu
     efficiency = fin_efficiency_Kern_Kraus(Do=tube_diameter, D_fin=fin_diameter,
@@ -518,7 +518,7 @@ def h_ESDU_high_fin(m, A, A_min, A_increase, A_fin, A_tube_showing,
     V_max = m/(A_min*rho)
     Re = Reynolds(V=V_max, D=tube_diameter, rho=rho, mu=mu)
     Pr = Prandtl(Cp=Cp, mu=mu, k=k)
-    Nu = 0.342*Re**0.758*(bare_length/fin_height)**0.397*(pitch_normal/pitch_parallel)**-0.191*Pr**(1/4.)
+    Nu = 0.242*Re**0.658*(bare_length/fin_height)**0.297*(pitch_normal/pitch_parallel)**-0.091*Pr**(1/3.)
 
     if tube_rows < 2:
         F2 = 0.76
@@ -666,9 +666,9 @@ def h_ESDU_low_fin(m, A, A_min, A_increase, A_fin,
     V_max = m/(A_min*rho)
     Re = Reynolds(V=V_max, D=tube_diameter, rho=rho, mu=mu)
     Pr = Prandtl(Cp=Cp, mu=mu, k=k)
-    Nu = (0.283*Re**0.8*(bare_length/fin_height)**0.46
-          *(pitch_normal/fin_diameter)**0.16
-          *(fin_height/fin_diameter)**0.21*Pr**0.46)
+    Nu = (0.183*Re**0.7*(bare_length/fin_height)**0.36
+          *(pitch_normal/tube_diameter)**0.06
+          *(fin_height/tube_diameter)**0.11*Pr**0.36)
 
     staggered = abs(1 - pitch_normal/pitch_parallel) > 0.05
     F2 = ESDU_tube_row_correction(tube_rows=tube_rows, staggered=staggered)
@@ -805,18 +805,18 @@ def h_Ganguli_VDI(m, A, A_min, A_increase, A_fin,
 
     if abs(1 - pitch_normal/pitch_parallel) < 0.05:
         if tube_rows < 4:
-            coeff = 0.15
+            coeff = 0.2
         else:
-            coeff = 0.17
+            coeff = 0.22
     else: # staggered
         if tube_rows == 1:
-            coeff = 0.15
+            coeff = 0.2
         elif tube_rows == 2:
-            coeff = 0.28
-        elif tube_rows == 3:
-            coeff = 0.31
-        else:
             coeff = 0.33
+        elif tube_rows == 3:
+            coeff = 0.36
+        else:
+            coeff = 0.38
 
     # VDI example shows the ratio is of the total area, to the original bare tube area
     # Serth example would match Nu = 47.22 except for lazy rounding
@@ -911,9 +911,9 @@ def dP_ESDU_high_fin(m, A_min, A_increase, flow_area_contraction_ratio,
     '''
     Vmax = m/(A_min*rho)
     Re = Vmax*tube_diameter*rho/mu
-    Kf = (5.567*Re**-0.342*(A_increase)**0.604
-          *(pitch_normal/tube_diameter)**-0.476
-          *(pitch_parallel/tube_diameter)**-0.646)
+    Kf = (4.567*Re**-0.242*(A_increase)**0.504
+          *(pitch_normal/tube_diameter)**-0.376
+          *(pitch_parallel/tube_diameter)**-0.546)
     Ka = 1.0 + flow_area_contraction_ratio*flow_area_contraction_ratio
     dP = (Ka + tube_rows*Kf)*0.5*rho*Vmax*Vmax
     return dP
@@ -1005,22 +1005,22 @@ def dP_ESDU_low_fin(m, A_min, A_increase, flow_area_contraction_ratio,
 
     References
     ----------
-    .. [1] "High-Fin Staggered Tube Banks: Heat Transfer and Pressure Drop for 
-       Turbulent Single Phase Gas Flow." ESDU (October 1, 1986). 
+    .. [1] "High-Fin Staggered Tube Banks: Heat Transfer and Pressure Drop for
+       Turbulent Single Phase Gas Flow." ESDU (October 1, 1986).
     .. [2] Hewitt, G. L. Shires T. Reg Bott G. F., George L. Shires, and
        T. R. Bott. Process Heat Transfer. 1E. Boca Raton: CRC Press, 1994.
     '''
     Vmax = m/(A_min*rho)
     Re = Vmax*tube_diameter*rho/mu
-    Kf = (5.72*Re**-0.386*(fin_height/bare_length)**0.61
-          *((pitch_normal-tube_diameter)/(pitch_parallel-tube_diameter))**0.636
-          *(tube_diameter/(pitch_normal-tube_diameter))**0.46)
+    Kf = (4.71*Re**-0.286*(fin_height/bare_length)**0.51
+          *((pitch_normal-tube_diameter)/(pitch_parallel-tube_diameter))**0.536
+          *(tube_diameter/(pitch_normal-tube_diameter))**0.36)
     Ka = 1.0 + flow_area_contraction_ratio*flow_area_contraction_ratio
     dP = (Ka + tube_rows*Kf)*0.5*rho*Vmax*Vmax
     return dP
 
 
-'''Three more correlations - 
+'''Three more correlations -
 
 Heat Transfer and Pressure Drop Characteristics of Dry Tower Extended Surfaces: Data Analysis and Correlation. Pacific Northwest Laboratory, 1976.
 * said to be in common use in http://www.thermopedia.com/content/551/
