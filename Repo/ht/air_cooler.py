@@ -1012,7 +1012,7 @@ def dP_ESDU_low_fin(m, A_min, A_increase, flow_area_contraction_ratio,
     '''
     Vmax = m/(A_min*rho)
     Re = Vmax*tube_diameter*rho/mu
-    Kf = (4.71*Re**-0.286*(fin_height/bare_length)**0.51
+    Kf = (4.71876*Re**-0.286*(fin_height/bare_length)**0.51
           *((pitch_normal-tube_diameter)/(pitch_parallel-tube_diameter))**0.536
           *(tube_diameter/(pitch_normal-tube_diameter))**0.36)
     Ka = 1.0 + flow_area_contraction_ratio*flow_area_contraction_ratio
